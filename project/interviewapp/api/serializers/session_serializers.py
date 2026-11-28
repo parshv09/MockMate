@@ -19,7 +19,7 @@ class SessionListSerializer(serializers.ModelSerializer):
     """
 
     duration = serializers.IntegerField(read_only=True)
-    answered_count = serializers.IntegerField(read_only=True)
+    answered_count = serializers.SerializerMethodField()
     main_questions_count = serializers.SerializerMethodField()
     has_resume = serializers.SerializerMethodField()
     has_job_description = serializers.SerializerMethodField()
@@ -47,7 +47,14 @@ class SessionListSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = fields
 
+    def get_answered_count(self, obj):
+        if hasattr(obj, "_answered_count"):
+            return obj._answered_count
+        return obj.answered_count
+
     def get_main_questions_count(self, obj):
+        if hasattr(obj, "_main_questions_count"):
+            return obj._main_questions_count
         return obj.answers.filter(parent_answer__isnull=True).count()
 
     def get_has_resume(self, obj):
