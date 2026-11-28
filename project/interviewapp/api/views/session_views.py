@@ -3,6 +3,7 @@ Session API views for MockMate REST APIs.
 """
 
 import logging
+from django.db.models import Count, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from rest_framework import status
@@ -65,7 +66,14 @@ class SessionListCreateAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        sessions = InterviewSession.objects.filter(user=request.user).order_by("-started_at")
+        sessions = (
+            InterviewSession.objects.filter(user=request.user)
+            .annotate(
+                _answered_count=Count("answers", filter=Q(answers__processed=True), distinct=True),
+                _main_questions_count=Count("answers", filter=Q(answers__parent_answer__isnull=True), distinct=True),
+            )
+            .order_by("-started_at")
+        )
         serializer = SessionListSerializer(sessions, many=True, context={"request": request})
         return Response(serializer.data, status=status.HTTP_200_OK)
 

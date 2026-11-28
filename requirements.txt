@@ -83,4 +83,5 @@ django-cors-headers==4.3.1
 djangorestframework-simplejwt==5.3.1
 redis>=5.0.0
 open-keypool==0.3.0
+psycopg2-binary==2.9.13
 
